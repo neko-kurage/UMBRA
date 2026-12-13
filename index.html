@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>UMBRA — Orbital Breaker</title>
+    <link rel="icon" href="./umbra.svg" />
+    <script type="module" crossorigin src="./assets/index-J7nQsQOq.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-Cl1uPlad.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-Dy5yz6q1.css">
+  </head>
+  <body>
+    <div class="loading" id="loading" role="status">
+      <canvas class="loading__veil" id="veil" aria-hidden="true"></canvas>
+      <div class="loading__dial" id="dial">
+        <svg class="loading__scale" viewBox="-90 -90 180 180" fill="none" aria-hidden="true">
+          <circle r="73" stroke="currentColor" opacity=".22"/>
+          <circle class="loading__arc" r="73" pathLength="1" transform="rotate(-90)" stroke="currentColor" stroke-width="2"/>
+          <g class="loading__tip">
+            <path d="M-12.68-71.89A73 73 0 0 1 0-73" stroke="var(--color-ember)" stroke-width="4"/>
+            <circle cy="-73" r="2.5" fill="currentColor"/>
+          </g>
+        </svg>
+        <img class="loading__mark" src="./umbra.svg" alt="" />
+        <span class="loading__label" lang="en">NOW LOADING</span>
+      </div>
+      <p class="loading__error" id="load-error" hidden></p>
+      <noscript>プレイするにはJavaScriptを有効にしてください。</noscript>
+    </div>
+    <main class="game" id="game" inert>
+      <canvas class="game__background" id="background" aria-hidden="true"></canvas>
+      <header class="bar">
+        <h1 class="brand" aria-label="UMBRA — Orbital Breaker">
+          <img class="brand__mark" src="./umbra.svg" alt="" />
+          <span class="brand__name">UMBRA<span class="brand__type">ORBITAL BREAKER</span></span>
+        </h1>
+        <nav class="tools" aria-label="ゲーム設定">
+          <button class="tool" id="sound" title="サウンド (M)" aria-label="サウンド" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/><path class="tool__slash" d="M2 21 22 3"/></svg>
+          </button>
+          <button class="tool" id="pause" title="一時停止 (P)" aria-label="一時停止" disabled>
+            <svg viewBox="0 0 24 24"><path stroke-width="3" d="M7 4v16M17 4v16"/></svg>
+          </button>
+          <button class="tool" id="fullscreen" title="全画面 (F)" aria-label="全画面">
+            <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+          </button>
+          <button class="tool" id="help" title="遊び方 (?)" aria-label="遊び方">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.4" d="M7 8c0-2.8 2-4.5 5-4.5S17 5.2 17 8c0 4-5 3.6-5 7v1m0 3v2.5"/></svg>
+          </button>
+        </nav>
+      </header>
+
+      <div class="arena" id="arena">
+        <canvas class="arena__canvas" id="field" tabindex="-1" aria-label="円形ブロック崩し。外周のパドルで球を打ち返して、内側のブロックをすべて壊してください。"></canvas>
+        <div class="arena__shade" id="shade" hidden></div>
+        <div class="stage-title" id="stage-title" role="status" hidden>
+          <span class="stage-title__label">STAGE</span>
+          <span class="stage-title__number" id="stage-number"></span>
+        </div>
+      </div>
+
+      <section class="stats stats--score" aria-label="得点と残機">
+        <h2 class="stats__label">SCORE</h2>
+        <p class="stats__value" id="score">000000</p>
+        <div class="stats__detail"><span>BEST</span><span id="best">000000</span></div>
+        <div class="stats__rule"></div>
+        <div class="stats__extra">
+          <h2 class="stats__label">LIVES</h2>
+          <div class="lives" id="lives" role="img" aria-label="残機3">
+            <i class="lives__pip"></i><i class="lives__pip"></i><i class="lives__pip"></i>
+          </div>
+        </div>
+        <div class="chain" id="chain" hidden></div>
+      </section>
+
+      <section class="stats stats--stage" aria-label="ステージと残りブロック">
+        <h2 class="stats__label">STAGE</h2>
+        <p class="stats__value"><span id="stage">01</span><span class="stats__slash">/</span><span class="stats__total" id="count">03</span></p>
+        <p class="stats__detail stats__detail--title" id="name">半影</p>
+        <div class="stats__rule"></div>
+        <div class="stats__extra">
+          <h2 class="stats__label">BLOCKS</h2>
+          <p class="stats__remaining"><span id="blocks">42</span><span class="stats__small" id="total"> / 42</span></p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="move">
+          <span class="move__keyboard"><kbd>←</kbd><kbd>→</kbd></span>
+          <span class="move__touch">ドラッグで</span>移動
+        </div>
+        <div class="prompt" role="status">
+          <span id="notice" hidden></span>
+          <button class="launch" id="serve" hidden>
+            <span class="launch__triangle"></span>
+            <kbd class="launch__key">SPACE</kbd>
+            <span>発射</span>
+          </button>
+        </div>
+        <button class="focus" id="focus" aria-label="長押しで集中" aria-pressed="false">
+          <span class="focus__meter"><span class="focus__fill" id="meter"></span></span>
+          <span class="focus__label"><kbd class="focus__key">SHIFT</kbd><span>集中</span></span>
+        </button>
+      </footer>
+      <dialog class="panel" id="panel" aria-labelledby="heading">
+        <div class="panel__body">
+          <p class="panel__kicker" id="kicker"></p>
+          <h2 class="panel__title" id="heading"></h2>
+          <div class="panel__content" id="instructions" tabindex="0" hidden>
+            <p>外周のパドルで球を打ち返し、ブロックをすべて壊します。<br /><strong>ひし形の印</strong>を狙うと周囲も崩せます。</p>
+            <p>左右キー、マウス移動、ドラッグでパドルを操作。<br />スペースキー、クリック、タップで発射します。</p>
+            <p>外周に現れる短い朱色の線が、球の到達予測です。<br />パドルの端で受けると反射角が変わります。</p>
+            <p>中央の朱線で受けると <strong>PERFECT</strong>。<br />連続得点を維持し、次のブロックを1個貫通します。</p>
+            <p><strong>Shift</strong> か右下の「集中」を長押しすると球とリングが遅くなります。<br />打ち返すとゲージが回復します。</p>
+            <p class="panel__keys">P 一時停止　 M サウンド　 F 全画面</p>
+          </div>
+          <p class="panel__result" id="result"></p>
+          <div class="mix" id="mix" hidden>
+            <label class="mix__row" for="music">
+              BGM
+              <input class="mix__slider" id="music" type="range" min="0" max="100" value="82" />
+              <output id="music-level" for="music">82</output>
+            </label>
+            <label class="mix__row" for="se">
+              SE
+              <input class="mix__slider" id="se" type="range" min="0" max="100" value="96" />
+              <output id="se-level" for="se">96</output>
+            </label>
+          </div>
+          <button class="panel__primary" id="primary">再開</button>
+          <button class="panel__secondary" id="restart">最初からやり直す</button>
+        </div>
+      </dialog>
+    </main>
+  </body>
+</html>
